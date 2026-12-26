@@ -1,0 +1,61 @@
+#include "components.h"
+
+#include <stdio.h>
+
+#include "stack.h"
+#include <string.h>
+#include "timers.h"
+#include "display.h"
+
+static int loadFont(machine *target) {
+    uint8_t font[] = {
+        0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
+        0x20, 0x60, 0x20, 0x20, 0x70, // 1
+        0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
+        0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
+        0x90, 0x90, 0xF0, 0x10, 0x10, // 4
+        0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
+        0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
+        0xF0, 0x10, 0x20, 0x40, 0x40, // 7
+        0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
+        0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
+        0xF0, 0x90, 0xF0, 0x90, 0x90, // A
+        0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
+        0xF0, 0x80, 0x80, 0x80, 0xF0, // C
+        0xE0, 0x90, 0x90, 0x90, 0xE0, // D
+        0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
+        0xF0, 0x80, 0xF0, 0x80, 0x80 // F
+
+    };
+    memcpy(target->memory, (void *)font, sizeof(font));
+    return 0;
+}
+int loadRom(machine *target) {
+    uint8_t rom[4096 - 512] = {0};
+    FILE *romFile = fopen("rom.bin", "rb");
+    if (!romFile) {
+        perror("fopen rom.bin");
+        return 1;
+    }
+
+    size_t bytesRead = fread(rom, 1, sizeof(rom), romFile);
+    fclose(romFile);
+
+    if (bytesRead == 0) {
+        return 1;
+    }
+
+    memcpy(target->memory + 512, rom, bytesRead);
+    return 0;
+}
+
+int initializeMachine(machine *target) {
+    target->pc = 512;
+    loadFont(target);
+    initStack(&(target->stack));
+    initDisplay(&(target->display));
+    loadRom(target);
+    return spawnWorker(target);
+}
+
+

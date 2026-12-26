@@ -1,0 +1,26 @@
+//
+// Created by sid on 12/25/26.
+
+#ifndef COMPONENTS_H
+#define COMPONENTS_H
+#include "display.h"
+#include <stdint.h>
+#include <stdatomic.h>
+
+#include "stack.h"
+
+typedef _Atomic(uint8_t) atomic_uint8_t;
+typedef struct {
+
+    uint8_t memory[4096];
+    uint8_t regfile[16];
+    uint16_t regI;
+    atomic_uint8_t regDelay;
+    atomic_uint8_t regSound;
+    uint16_t pc;
+    Stack stack;
+    display display;
+} machine;
+
+int initializeMachine(machine *target);
+#endif //COMPONENTS_H

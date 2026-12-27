@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 199309L
 #include "instructions.h"
 #include "display.h"
 #include "stack.h"
@@ -5,7 +6,6 @@
 #include <stdlib.h>
 #include "keyboard.h"
 #include <string.h>
-#include <time.h>
 #include <time.h>
 
 static void sleepMs(long ms) {

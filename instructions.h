@@ -4,6 +4,7 @@
 
 #ifndef UNTITLED1_INSTRUCTIONS_H
 #define UNTITLED1_INSTRUCTIONS_H
+#define _POSIX_C_SOURCE 199309L
 #include "components.h"
 
 typedef enum {

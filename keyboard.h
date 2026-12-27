@@ -7,10 +7,17 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include <termios.h>
 
-typedef struct Keypad Keypad;
+typedef struct {
+    struct termios origTerm;
+    int origFlags;
+    bool termSaved;
+    int holdMs;
+    uint64_t expireMs[16];
+} Keypad;
 
-Keypad *keypadInit(int holdMs);
+Keypad *initKeypad(int holdMs);
 void    keypadPoll(Keypad *kp);
 bool    keypadIsDown(const Keypad *kp, uint8_t key); // 0x0 .. 0xF
 int     keypadWaitKey(Keypad *kp);                    // for Fx0A

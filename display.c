@@ -71,6 +71,7 @@ void draw(display *d) {
     uint8_t text[TEXT_BUF_LEN + 1];
     calculateText(d, text);
     printf("%s", (char *)text);
+    fflush(stdout);
 }
 
 void initDisplay(display *d) {

@@ -30,7 +30,8 @@ static int loadFont(machine *target) {
     memcpy(target->memory, (void *)font, sizeof(font));
     return 0;
 }
-int loadRom(machine *target) {
+
+static int loadRom(machine *target) {
     uint8_t rom[4096 - 512] = {0};
     FILE *romFile = fopen("rom.bin", "rb");
     if (!romFile) {
@@ -50,12 +51,20 @@ int loadRom(machine *target) {
 }
 
 int initializeMachine(machine *target) {
+    if (!target) return -1;
+
     target->pc = 512;
+    target->keyboard = NULL;
+
     loadFont(target);
     initStack(&(target->stack));
     initDisplay(&(target->display));
-    loadRom(target);
+    if (loadRom(target) != 0) return -1;
+
+    Keypad *kb = initKeypad(16);
+    if (!kb) return -1;
+    target->keyboard = kb;
+
     return spawnWorker(target);
 }
-
 

@@ -10,6 +10,7 @@ typedef enum {
     SUCCESS,
     STACK_EMPTY,
     STACK_OVERFLOW,
+    UNDEFINED
 
 } INST_ERR;
 INST_ERR execute(machine *target);

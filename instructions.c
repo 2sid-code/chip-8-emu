@@ -3,6 +3,7 @@
 #include "stack.h"
 #include "components.h"
 #include <stdlib.h>
+#include "keyboard.h"
 #include <string.h>
 #include <time.h>
 #include <time.h>
@@ -15,7 +16,6 @@ static void sleepMs(long ms) {
     nanosleep(&ts, NULL);
 }
 int randomByte() {
-    srand(time(NULL));
     return rand() % 256;
 }
 
@@ -43,7 +43,6 @@ int renderSprite(machine *target, uint16_t memAddr, uint8_t x, uint8_t y, uint8_
     }
 
     draw(&target->display);
-    sleepMs(100);
     return collision;
 }
 
@@ -190,15 +189,87 @@ INST_ERR execute(machine *target) {
             case 0xE000u: {
                 switch (instruction & 0x00FFu) {
                     case 0x009E: {
+                        if (keypadIsDown(target->keyboard, target->regfile[x])) {
+                            target->pc += 2;
+                        };
+                        break;
 
+                    }
+
+                    case 0x00A1u: {
+                        if (!keypadIsDown(target->keyboard, target->regfile[x])) {
+                            target->pc += 2;
+                        };
+                        break;
+
+                    }
+                    default: ;
+                }
+            break;
+            }
+
+            case 0xF000u: {
+                switch (instruction & 0x00FFu) {
+                    case 0x0007u: {
+                        target->regfile[x] = target->regDelay;
+                        break;
+                    }
+
+                    case 0x000Au: {
+                        target->regfile[x] = keypadWaitKey(target->keyboard);
+                        break;
+                    }
+
+                    case 0x0015u: {
+                        target->regDelay = target->regfile[x];
+                        break;
+                    }
+
+                    case 0x0018u: {
+                        target->regSound = target->regfile[x];
+                        break;
+                    }
+
+                    case 0x001Eu: {
+                        target->regI += target->regfile[x];
+                        break;
+                    }
+
+                    case 0x0029: {
+                        target->regI = (uint16_t)((target->regfile[x] & 0x0Fu) * 5u);
+                        break;
+                    }
+
+                    case 0x0033u: {
+                        if ((uint32_t)target->regI + 2u >= 4096u) return UNDEFINED;
+                        target->memory[target->regI] = (uint8_t)(target->regfile[x] / 100u);
+                        target->memory[target->regI + 1u] = (uint8_t)((target->regfile[x] / 10u) % 10u);
+                        target->memory[target->regI + 2u] = (uint8_t)(target->regfile[x] % 10u);
+                        break;
+                    }
+
+                    case 0x0065u: {
+                        if ((uint32_t)target->regI + x >= 4096u) return UNDEFINED;
+                        memcpy(target->regfile, target->memory + target->regI, x + 1);
+                        target->regI += (uint16_t)(x + 1);
+                        break;
+                    }
+
+                    case 0x0055u: {
+                        if ((uint32_t)target->regI + x >= 4096u) return UNDEFINED;
+                        memcpy(target->memory + target->regI, target->regfile, x + 1);
+                        target->regI += (uint16_t)(x + 1);
+                        break;
                     }
                 }
             }
 
 
 
-
+            default: ;
         }
+        sleepMs(1);
+        keypadPoll(target->keyboard);
     }
 
     return SUCCESS;

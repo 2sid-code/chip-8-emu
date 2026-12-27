@@ -6,14 +6,6 @@
 #include <time.h>
 #include <unistd.h>
 
-struct Keypad {
-    struct termios origTerm;
-    int origFlags;
-    bool termSaved;
-    int holdMs;
-    uint64_t expireMs[16];
-};
-
 static uint64_t nowMs(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -39,7 +31,7 @@ static int mapCharToChip8(unsigned char c) {
     }
 }
 
-Keypad *keypadInit(int holdMs) {
+Keypad *initKeypad(int holdMs) {
     Keypad *kp = calloc(1, sizeof(*kp));
     if (!kp) return NULL;
     kp->holdMs = holdMs > 0 ? holdMs : 150;

@@ -1,20 +1,23 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 #include "components.h"
-#include "display.h"
+#include "keyboard.h"
 #include "instructions.h"
 int main(void) {
+    srand((unsigned int)time(NULL));
     machine test;
-    printf("Test\n");
-    initializeMachine(&test);
-    printf("Test\n");
+    if (initializeMachine(&test) != 0) {
+        return 1;
+    }
     execute(&test);
-    printf("Test\n");
-    FILE* dump = fopen("dump", "wb");
+    keypadShutdown(test.keyboard);
+
+    FILE *dump = fopen("dump", "wb");
     if (!dump) {
         return 1;
     }
     fwrite(&test.memory, sizeof(test.memory), 1, dump);
     fclose(dump);
-    printf("Test\n");
     return 0;
 }

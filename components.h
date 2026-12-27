@@ -8,6 +8,7 @@
 #include <stdatomic.h>
 
 #include "stack.h"
+#include "keyboard.h"
 
 typedef _Atomic(uint8_t) atomic_uint8_t;
 typedef struct {
@@ -20,6 +21,7 @@ typedef struct {
     uint16_t pc;
     Stack stack;
     display display;
+    void *keyboard;
 } machine;
 
 int initializeMachine(machine *target);

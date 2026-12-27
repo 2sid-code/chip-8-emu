@@ -8,9 +8,8 @@ static int timerWorker(void* arg) {
     while (1) {
         if (target->regDelay > 0) target->regDelay--;
         if (target->regSound > 0) target->regSound--;
-        struct timespec second = {.tv_sec = 1, .tv_nsec = 0};
-        thrd_sleep(&second, NULL);
-
+        struct timespec tick = {.tv_sec = 0, .tv_nsec = 16666667L};
+        thrd_sleep(&tick, NULL);
     }
     return 0;
 }

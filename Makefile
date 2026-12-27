@@ -4,10 +4,10 @@ WARN     := -Wall -Wextra -Wshadow -Wimplicit-function-declaration -Wincompatibl
 CPPFLAGS := -MMD -MP
 CFLAGS   := $(STD) $(WARN) -O2 -g
 LDFLAGS  :=
-LDLIBS   := -lpthread
+LDLIBS   := -lpthread -lm -ldl
 
 TARGET   := app
-SRCS     := main.c components.c display.c instructions.c keyboard.c stack.c timers.c
+SRCS     := main.c components.c display.c instructions.c keyboard.c stack.c timers.c audio.c
 BUILD_DIR:= build
 OBJS     := $(SRCS:%.c=$(BUILD_DIR)/%.o)
 DEPS     := $(OBJS:.o=.d)

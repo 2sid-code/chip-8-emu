@@ -1,7 +1,7 @@
 #include "components.h"
 
 #include <stdio.h>
-
+#include "audio.h"
 #include "stack.h"
 #include <string.h>
 #include "timers.h"
@@ -24,8 +24,7 @@ static int loadFont(machine *target) {
         0xF0, 0x80, 0x80, 0x80, 0xF0, // C
         0xE0, 0x90, 0x90, 0x90, 0xE0, // D
         0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
-        0xF0, 0x80, 0xF0, 0x80, 0x80 // F
-
+        0xF0, 0x80, 0xF0, 0x80, 0x80  // F
     };
     memcpy(target->memory, (void *)font, sizeof(font));
     return 0;
@@ -65,6 +64,9 @@ int initializeMachine(machine *target) {
     if (!kb) return -1;
     target->keyboard = kb;
 
+    if (!initChip8Audio(&(target->audioDevice), &(target->audio))) {
+        fprintf(stderr, "warning: audio init failed, continuing silently\n");
+    }
+
     return spawnWorker(target);
 }
-

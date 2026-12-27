@@ -3,6 +3,7 @@
 
 #ifndef COMPONENTS_H
 #define COMPONENTS_H
+#include "audio.h"
 #include "display.h"
 #include <stdint.h>
 #include <stdatomic.h>
@@ -22,6 +23,8 @@ typedef struct {
     Stack stack;
     display display;
     void *keyboard;
+    Chip8Audio audio;
+    ma_device audioDevice;
 } machine;
 
 int initializeMachine(machine *target);

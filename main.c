@@ -4,6 +4,7 @@
 #include "components.h"
 #include "keyboard.h"
 #include "instructions.h"
+
 int main(void) {
     srand((unsigned int)time(NULL));
     machine test;

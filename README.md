@@ -11,6 +11,7 @@ A terminal-based CHIP-8 emulator written in C11. It renders a 64x32 display usin
 * `keyboard.h`, `keyboard.c` - Raw/non-blocking `termios` input, hold-expiration tracking, and cleanup
 * `stack.h`, `stack.c` - 16-entry call stack
 * `timers.h`, `timers.c` - Detached `thrd_t` worker for delay and sound registers
+* `audio.h`, `miniaudio.h`, `audio.c` - Uses `miniaudio` to provide audio for the emulator.
 * `Makefile` - Build, debug, sanitizer, and clean targets
 
 ## Building

@@ -27,5 +27,5 @@ typedef struct {
     ma_device audioDevice;
 } machine;
 
-int initializeMachine(machine *target);
+int initializeMachine(machine *target, char *path);
 #endif //COMPONENTS_H

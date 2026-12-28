@@ -30,11 +30,11 @@ static int loadFont(machine *target) {
     return 0;
 }
 
-static int loadRom(machine *target) {
+static int loadRom(machine *target, char *path) {
     uint8_t rom[4096 - 512] = {0};
-    FILE *romFile = fopen("rom.bin", "rb");
+    FILE *romFile = fopen(path, "rb");
     if (!romFile) {
-        perror("fopen rom.bin");
+        perror(path);
         return 1;
     }
 
@@ -49,7 +49,7 @@ static int loadRom(machine *target) {
     return 0;
 }
 
-int initializeMachine(machine *target) {
+int initializeMachine(machine *target, char *path) {
     if (!target) return -1;
 
     target->pc = 512;
@@ -58,7 +58,7 @@ int initializeMachine(machine *target) {
     loadFont(target);
     initStack(&(target->stack));
     initDisplay(&(target->display));
-    if (loadRom(target) != 0) return -1;
+    if (loadRom(target, path) != 0) return -1;
 
     Keypad *kb = initKeypad(16);
     if (!kb) return -1;

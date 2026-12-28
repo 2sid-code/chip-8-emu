@@ -34,10 +34,10 @@ make distclean  # Also remove dump
 
 ## Running
 
-Place a ROM at `rom.bin` in the working directory, then run:
+Download your desired ROM, then run:
 
 ```bash
-./app
+./app <path>
 
 ```
 

@@ -5,10 +5,13 @@
 #include "keyboard.h"
 #include "instructions.h"
 
-int main(void) {
+int main(int argc, char *argv[]) {
     srand((unsigned int)time(NULL));
+    if (argc != 2) {
+        printf("Usage: %s <path>", argv[0]);
+    }
     machine test;
-    if (initializeMachine(&test) != 0) {
+    if (initializeMachine(&test, argv[1]) != 0) {
         return 1;
     }
     execute(&test);

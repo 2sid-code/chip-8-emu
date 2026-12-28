@@ -47,3 +47,23 @@ Place a ROM at `rom.bin` in the working directory, then run:
 | --- | --- | --- | --- |
 | 1, 2, 3, C | 1, 2, 3, 4 | 7, 8, 9, E | A, S, D, F |
 | 4, 5, 6, D | Q, W, E, R | A, 0, B, F | Z, X, C, V |
+
+## Limitations
+
+Due to the use of a terminal-based rendering system, which only reports `KEY DOWN` events, and not `KEY UP`, a compromise has to be made in the keypad implementation. The keypad reports a `KEY UP` automatically after a fixed time period.
+
+This leads to inaccurate control, but the only real solution that does not require root is to rework the whole display to use SDL and a standard GUI window, which I plan not to do. A future root mode may be implemented to fix the issue.
+
+## Showcase
+
+
+![IBM](assets/IBM.png)
+
+---
+
+![Pong](assets/Pong.png)
+
+## License
+Copyright (C) 2026 Siddharth.
+
+See `LICENSE`

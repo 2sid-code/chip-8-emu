@@ -1,7 +1,3 @@
-//
-// Created by sid on 12/26/26.
-//
-
 #ifndef TIMERS_H
 #define TIMERS_H
 #include "components.h"

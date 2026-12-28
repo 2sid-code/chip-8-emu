@@ -1,4 +1,5 @@
 #define _POSIX_C_SOURCE 199309L
+#include <stdio.h>
 #include "instructions.h"
 #include "display.h"
 #include "stack.h"
@@ -7,6 +8,8 @@
 #include "keyboard.h"
 #include <string.h>
 #include <time.h>
+
+volatile sig_atomic_t running = 1;
 
 static void sleepMs(long ms) {
     struct timespec ts = {
@@ -268,6 +271,27 @@ INST_ERR execute(machine *target) {
 
             default: ;
         }
+
+        if (!running) {
+            clear(&target->display);
+            printf("Emulation interrupted!");
+
+            keypadShutdown(target->keyboard);
+            showCursor();
+
+            FILE *dump = fopen("dump", "wb");
+
+            if (!dump) {
+                return INTERRUPTED;
+            }
+
+            fwrite(target->memory, sizeof(target->memory), 1, dump);
+            fclose(dump);
+
+            return INTERRUPTED;
+
+        }
+
         sleepMs(1);
         keypadPoll(target->keyboard);
     }

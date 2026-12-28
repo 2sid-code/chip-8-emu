@@ -1,7 +1,3 @@
-//
-// Created by sid on 12/26/26.
-//
-
 #ifndef STACK_H
 #define STACK_H
 #include <stdint.h>

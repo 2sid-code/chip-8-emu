@@ -1,7 +1,3 @@
-//
-// Created by sid on 12/26/26.
-//
-
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
 #pragma once

@@ -1,3 +1,10 @@
+#define MA_NO_DECODING
+#define MA_NO_ENCODING
+#define MA_NO_RESOURCE_MANAGER
+#define MA_NO_NODE_GRAPH
+#define MA_NO_ENGINE
+#define MA_NO_GENERATION
+
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 #include <stdatomic.h>
@@ -5,7 +12,7 @@
 #include "audio.h"
 
 
-static void audioCallback(ma_device *device, void *output, const void *input, ma_uint32 frameCount) {
+void audioCallback(ma_device *device, void *output, const void *input, ma_uint32 frameCount) {
     (void)input;
     Chip8Audio *audio = (Chip8Audio *)device->pUserData;
     float *out = (float *)output;

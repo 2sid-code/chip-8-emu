@@ -14,6 +14,6 @@ typedef struct {
 
 bool initChip8Audio(ma_device *device, Chip8Audio *audio);
 
-static void audioCallback(ma_device *device, void *output, const void *input, ma_uint32 frameCount);
+void audioCallback(ma_device *device, void *output, const void *input, ma_uint32 frameCount);
 
 #endif // AUDIO_H

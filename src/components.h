@@ -1,6 +1,3 @@
-//
-// Created by sid on 12/25/26.
-
 #ifndef COMPONENTS_H
 #define COMPONENTS_H
 #include "audio.h"

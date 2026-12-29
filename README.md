@@ -41,6 +41,13 @@ Download your desired ROM, then run:
 
 ```
 
+To resume a previous interrupted ROM ( CTRL + C ), run:
+
+```bash
+./app resume
+
+```
+
 ## Key mapping
 
 | CHIP-8 | Keyboard | CHIP-8 | Keyboard |
@@ -66,4 +73,4 @@ This leads to inaccurate control, but the only real solution that does not requi
 ## License
 Copyright (C) 2026 Siddharth.
 
-See `LICENSE`
+This project is licenced under the [GPL 3.0 License](LICENSE)

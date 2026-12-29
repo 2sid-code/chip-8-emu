@@ -6,7 +6,9 @@
 #include <stdatomic.h>
 
 #include "stack.h"
-#include "keyboard.h"
+#include "keyboard.h" 
+
+#define HOLDMS 50
 
 typedef _Atomic(uint8_t) atomic_uint8_t;
 typedef struct {
@@ -25,4 +27,5 @@ typedef struct {
 } machine;
 
 int initializeMachine(machine *target, char *path);
+int reloadMachine(machine *target, char *path);
 #endif //COMPONENTS_H

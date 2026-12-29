@@ -58,7 +58,7 @@ int initializeMachine(machine *target, char *path) {
     initDisplay(&(target->display));
     if (loadRom(target, path) != 0) return -1;
 
-    Keypad *kb = initKeypad(16);
+    Keypad *kb = initKeypad(HOLDMS);
     if (!kb) return -1;
     target->keyboard = kb;
 
@@ -67,4 +67,15 @@ int initializeMachine(machine *target, char *path) {
     }
 
     return spawnWorker(target);
+}
+
+int reloadMachine(machine *target, char *path) {
+    if (!target) return -1;
+    if (!path) return -1;
+    printf("Test1\n");
+    FILE *file = fopen(path, "rb");
+    if (!file) return 1;
+    fread(target, 1, sizeof(machine), file);
+    fclose(file);
+    return 0;
 }

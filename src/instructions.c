@@ -285,7 +285,7 @@ INST_ERR execute(machine *target) {
                 return INTERRUPTED;
             }
 
-            fwrite(target->memory, sizeof(target->memory), 1, dump);
+            fwrite(target, sizeof(*target), 1, dump);
             fclose(dump);
 
             return INTERRUPTED;

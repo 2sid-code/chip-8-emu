@@ -97,5 +97,7 @@ void keypadShutdown(Keypad *kp) {
             fcntl(STDIN_FILENO, F_SETFL, kp->origFlags);
         }
     }
+
     free(kp);
+    
 }

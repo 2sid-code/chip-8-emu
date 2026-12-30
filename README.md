@@ -2,7 +2,7 @@
 
 A terminal-based CHIP-8 emulator written in C11. It renders a 64x32 display using ANSI escape sequences and Unicode Half Blocks. It handles input via the `kitty protocol` and audio via `miniaudio`.
 
-The project runs with very low resource usage at around `5MB` of RAM. Furthermore, it also features savestate loading. [ NOTE: Bug in v1.1.0 blocks interrupts and by extension savestates. ]
+The project runs with very low resource usage at around `5MB` of RAM. Furthermore, it also features savestate loading.
 
 ## Project layout
 
@@ -43,7 +43,7 @@ Download your desired ROM, then run:
 
 ```
 
-To resume a previous interrupted ROM ( CTRL + C ), run:
+To resume a previous interrupted ROM ( interrupt using P key ), run:
 
 ```bash
 ./app resume

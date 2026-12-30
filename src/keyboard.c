@@ -8,7 +8,7 @@
 #include "keyboard.h"
 #include <stdint.h>
 #include <time.h>
-
+#include "instructions.h"
 
 struct termios originalSettings;
 
@@ -65,6 +65,11 @@ void keypadPoll(Keyboard *keyboard) {
 
     while (keyboard->size > 0) {
         if (keyboard->buff[0] != 0x1b) {
+
+            if (keyboard->buff[0] == 'p') {
+                running = 0;
+            }
+
             int index = getKeyIndex((char)keyboard->buff[0]);
             if (index != -1) {
                 keyboard->keys[index] = 0xFF;

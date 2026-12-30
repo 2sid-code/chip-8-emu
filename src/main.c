@@ -8,7 +8,7 @@
 #include "keyboard.h"
 #include <signal.h>
 
-#define VERSION "v1.1.0"
+#define VERSION "v1.1.1"
 
 void onCTRLC(int sig) {
     (void)sig;

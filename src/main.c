@@ -17,11 +17,12 @@ void onCTRLC(int sig) {
 
 int main(int argc, char *argv[]) {
     machine primary;
+    memset(&primary, 0, sizeof(primary));
     srand((unsigned int)time(NULL));
     signal(SIGINT, onCTRLC);
 
     if (argc != 2) {
-        printf("Usage: %s <path>", argv[0]);
+        fprintf(stderr, "Usage: %s <path>\n", argv[0]);
         return 1;
     }
 
@@ -30,28 +31,38 @@ int main(int argc, char *argv[]) {
         return 0;
     }
 
+    setupTerminal();
+
     if (!strcmp(argv[1], "resume")) {
-        if (reloadMachine(&primary, "dump") != 0) return 1;
-        primary.keyboard = NULL; // ensure stale dump pointer is never kept
-        primary.keyboard = initKeypad(HOLDMS);
-        if (!primary.keyboard) return 1;
+        if (reloadMachine(&primary, "dump") != 0) {
+            keypadShutdown();
+            showCursor();
+            return 1;
+        }
+        
         setCursor();
         draw(&primary.display);
+    } else {
+        if (initializeMachine(&primary, argv[1]) != 0) {
+            keypadShutdown();
+            showCursor();
+            return 1;
+        }
     }
 
-    else {
-        if (initializeMachine(&primary, argv[1]) != 0) return 1;
+    INST_ERR err = execute(&primary);
+
+    keypadShutdown();
+    showCursor();
+
+    if (err != INTERRUPTED) {
+        FILE *dump = fopen("dump", "wb");
+        if (!dump) {
+            return 1;
+        }
+        fwrite(&primary, sizeof(primary), 1, dump);
+        fclose(dump);
     }
 
-    execute(&primary);
-
-    FILE *dump = fopen("dump", "wb");
-
-    if (!dump) {
-        return 1;
-    }
-
-    fwrite(&primary, sizeof(primary), 1, dump);
-    fclose(dump);
-    return 0;
+    return (err == SUCCESS || err == INTERRUPTED) ? 0 : 1;
 }

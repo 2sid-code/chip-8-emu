@@ -192,7 +192,7 @@ INST_ERR execute(machine *target) {
             case 0xE000u: {
                 switch (instruction & 0x00FFu) {
                     case 0x009E: {
-                        if (keypadIsDown(target->keyboard, target->regfile[x])) {
+                        if (keypadIsDown(&target->keyboard, target->regfile[x])) {
                             target->pc += 2;
                         };
                         break;
@@ -200,7 +200,7 @@ INST_ERR execute(machine *target) {
                     }
 
                     case 0x00A1u: {
-                        if (!keypadIsDown(target->keyboard, target->regfile[x])) {
+                        if (!keypadIsDown(&target->keyboard, target->regfile[x])) {
                             target->pc += 2;
                         };
                         break;
@@ -219,7 +219,7 @@ INST_ERR execute(machine *target) {
                     }
 
                     case 0x000Au: {
-                        target->regfile[x] = keypadWaitKey(target->keyboard);
+                        target->regfile[x] = keypadWaitKey(&target->keyboard);
                         break;
                     }
 
@@ -276,7 +276,7 @@ INST_ERR execute(machine *target) {
             clear(&target->display);
             printf("Emulation interrupted!");
 
-            keypadShutdown(target->keyboard);
+            keypadShutdown();
             showCursor();
 
             FILE *dump = fopen("dump", "wb");
@@ -293,7 +293,7 @@ INST_ERR execute(machine *target) {
         }
 
         sleepMs(1);
-        keypadPoll(target->keyboard);
+        keypadPoll(&target->keyboard);
     }
 
     return SUCCESS;

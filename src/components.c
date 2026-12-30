@@ -51,16 +51,11 @@ int initializeMachine(machine *target, char *path) {
     if (!target) return -1;
 
     target->pc = 512;
-    target->keyboard = NULL;
 
     loadFont(target);
     initStack(&(target->stack));
     initDisplay(&(target->display));
     if (loadRom(target, path) != 0) return -1;
-
-    Keypad *kb = initKeypad(HOLDMS);
-    if (!kb) return -1;
-    target->keyboard = kb;
 
     if (!initChip8Audio(&(target->audioDevice), &(target->audio))) {
         fprintf(stderr, "warning: audio init failed, continuing silently\n");

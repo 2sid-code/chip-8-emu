@@ -1,103 +1,177 @@
 #define _POSIX_C_SOURCE 199309L
-#include "keyboard.h"
-#include <errno.h>
-#include <fcntl.h>
+#include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 #include <termios.h>
-#include <time.h>
+#include <stdio.h>
 #include <unistd.h>
+#include "keyboard.h"
+#include <stdint.h>
+#include <time.h>
 
-static uint64_t nowMs(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (uint64_t)ts.tv_sec * 1000ULL + (uint64_t)ts.tv_nsec / 1000000ULL;
+
+struct termios originalSettings;
+
+static void sleepMs(long ms) {
+    struct timespec ts = {
+        .tv_sec = ms / 1000,
+        .tv_nsec = (ms % 1000) * 1000000L
+    };
+    nanosleep(&ts, NULL);
 }
 
-static int mapCharToChip8(unsigned char c) {
-    switch (c) {
-        case '1': return 0x1; case '2': return 0x2; case '3': return 0x3; case '4': return 0xC;
-        case 'q': case 'Q': return 0x4;
-        case 'w': case 'W': return 0x5;
-        case 'e': case 'E': return 0x6;
-        case 'r': case 'R': return 0xD;
-        case 'a': case 'A': return 0x7;
-        case 's': case 'S': return 0x8;
-        case 'd': case 'D': return 0x9;
-        case 'f': case 'F': return 0xE;
-        case 'z': case 'Z': return 0xA;
-        case 'x': case 'X': return 0x0;
-        case 'c': case 'C': return 0xB;
-        case 'v': case 'V': return 0xF;
-        default: return -1;
+void keypadShutdown(void) {
+    write(STDOUT_FILENO, "\x1b[<u\x1b[?25h", 10);
+    tcsetattr(STDIN_FILENO, TCSAFLUSH, &originalSettings);
+}
+
+void setupTerminal(void) {
+    tcgetattr(STDIN_FILENO, &originalSettings);
+    struct termios raw = originalSettings;
+
+    raw.c_lflag &= ~(ICANON | ECHO);
+    raw.c_iflag &= ~(IXON);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+
+    tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
+    write(STDOUT_FILENO, "\x1b[>2u", 5);
+}
+
+int getKeyIndex(char key) {
+    char keys[] = "x123qwaesdzrcfvb";
+    for (int i = 0; i < 16; i++) {
+        if (key == keys[i]) return i;
     }
+    return -1;
 }
 
-Keypad *initKeypad(int holdMs) {
-    Keypad *kp = calloc(1, sizeof(*kp));
-    if (!kp) return NULL;
-    kp->holdMs = holdMs > 0 ? holdMs : 150;
-
-    if (tcgetattr(STDIN_FILENO, &kp->origTerm) == 0) {
-        struct termios raw = kp->origTerm;
-        raw.c_lflag &= (tcflag_t)~(ICANON | ECHO);
-        raw.c_cc[VMIN] = 0;
-        raw.c_cc[VTIME] = 0;
-        tcsetattr(STDIN_FILENO, TCSANOW, &raw);
-
-        kp->origFlags = fcntl(STDIN_FILENO, F_GETFL, 0);
-        if (kp->origFlags >= 0) {
-            fcntl(STDIN_FILENO, F_SETFL, kp->origFlags | O_NONBLOCK);
-        }
-        kp->termSaved = true;
+static void consumeBytes(Keyboard *keyboard, size_t count) {
+    if (count >= keyboard->size) {
+        keyboard->size = 0;
+        return;
     }
-    return kp;
+    memmove(keyboard->buff, keyboard->buff + count, keyboard->size - count);
+    keyboard->size -= count;
 }
 
-void keypadPoll(Keypad *kp) {
-    if (!kp) return;
-
-    unsigned char buf[64];
-    while (1) {
-        ssize_t n = read(STDIN_FILENO, buf, sizeof(buf));
-        if (n <= 0) {
-            if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) break;
-            break;
+void keypadPoll(Keyboard *keyboard) {
+    if (keyboard->size < sizeof(keyboard->buff)) {
+        ssize_t n = read(STDIN_FILENO, keyboard->buff + keyboard->size, sizeof(keyboard->buff) - keyboard->size);
+        if (n > 0) {
+            keyboard->size += (size_t)n;
         }
-        uint64_t deadline = nowMs() + (uint64_t)kp->holdMs;
-        for (ssize_t i = 0; i < n; i++) {
-            int k = mapCharToChip8(buf[i]);
-            if (k >= 0) {
-                kp->expireMs[k] = deadline;
+    }
+
+    while (keyboard->size > 0) {
+        if (keyboard->buff[0] != 0x1b) {
+            int index = getKeyIndex((char)keyboard->buff[0]);
+            if (index != -1) {
+                keyboard->keys[index] = 0xFF;
+            }
+            consumeBytes(keyboard, 1);
+            continue;
+        }
+
+        if (keyboard->size < 2) {
+            return;
+        }
+
+        if (keyboard->buff[1] != '[') {
+            consumeBytes(keyboard, 1);
+            continue;
+        }
+
+        size_t end = 0;
+        int foundU = 0;
+        int malformed = 0;
+
+        for (size_t i = 2; i < keyboard->size; i++) {
+            unsigned char c = keyboard->buff[i];
+
+            if (c == 'u') {
+                end = i;
+                foundU = 1;
+                break;
+            }
+
+            if (c < 0x20 || c > 0x3f) {
+                malformed = 1;
+                break;
             }
         }
-    }
-}
 
-bool keypadIsDown(const Keypad *kp, uint8_t key) {
-    if (!kp || key > 0xF) return false;
-    return nowMs() < kp->expireMs[key];
-}
-
-int keypadWaitKey(Keypad *kp) {
-    while (1) {
-        keypadPoll(kp);
-        for (uint8_t k = 0; k < 16; k++) {
-            if (keypadIsDown(kp, k)) return k;
+        if (malformed) {
+            consumeBytes(keyboard, 1);
+            continue;
         }
-        struct timespec req = { .tv_sec = 0, .tv_nsec = 10 * 1000 * 1000 };
-        nanosleep(&req, NULL);
+
+        if (!foundU) {
+            return;
+        }
+
+        int codepoint = 0;
+        size_t i = 2;
+        while (i < end && keyboard->buff[i] >= '0' && keyboard->buff[i] <= '9') {
+            codepoint = codepoint * 10 + (keyboard->buff[i] - '0');
+            i++;
+        }
+
+        int isRelease = 0;
+        for (size_t j = 2; j < end; j++) {
+            if (keyboard->buff[j] == ':' && j + 1 < end && keyboard->buff[j + 1] == '3') {
+                isRelease = 1;
+                break;
+            }
+        }
+
+        int index = getKeyIndex((char)codepoint);
+        if (index != -1) {
+            keyboard->keys[index] = isRelease ? 0x00 : 0xFF;
+        }
+
+        consumeBytes(keyboard, end + 1);
     }
 }
 
-void keypadShutdown(Keypad *kp) {
-    if (!kp) return;
-    if (kp->termSaved) {
-        tcsetattr(STDIN_FILENO, TCSANOW, &kp->origTerm);
-        if (kp->origFlags >= 0) {
-            fcntl(STDIN_FILENO, F_SETFL, kp->origFlags);
+static int mapChip8ToChar(uint8_t key) {
+    char keys[] = "x123qwaesdzrcfvb";
+    if (key >= 16) return -1;
+    return keys[key];
+}
+
+int keypadIsDown(Keyboard *keyboard, uint8_t key) {
+    int keyChar = mapChip8ToChar(key);
+    if (keyChar < 0) return 0;
+    int keyIndex = getKeyIndex((char)keyChar);
+    if (keyIndex < 0) return 0;
+    return keyboard->keys[keyIndex] == 0xFF;
+}
+
+
+uint8_t keypadWaitKey(Keyboard *keyboard) {
+    uint8_t key = 0;
+    int found = 0;
+    int released = 0;
+
+    while (!found) {
+        for (int i = 0; i < 16; i++) {
+            if (keyboard->keys[i] == 0xFF) {
+                found = 1;
+                key = i;
+                break;
+            }
         }
+        sleepMs(1);
     }
 
-    free(kp);
-    
+    while (!released) {
+        if (keyboard->keys[key] == 0x00) {
+            released = 1;
+        }
+        sleepMs(1);
+    }
+
+    return key;
+
 }

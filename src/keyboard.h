@@ -1,21 +1,21 @@
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
 #pragma once
-#include <stdbool.h>
-#include <stdint.h>
+#define _POSIX_C_SOURCE 199309L
 #include <termios.h>
+#include <stdint.h>
+#include <stddef.h>
 
 typedef struct {
-    struct termios origTerm;
-    int origFlags;
-    bool termSaved;
-    int holdMs;
-    uint64_t expireMs[16];
-} Keypad;
+    unsigned char buff[1024];
+    unsigned char keys[16];
+    size_t size;
+} Keyboard;
 
-Keypad *initKeypad(int holdMs);
-void    keypadPoll(Keypad *kp);
-bool    keypadIsDown(const Keypad *kp, uint8_t key); // 0x0 .. 0xF
-int     keypadWaitKey(Keypad *kp);                    // for Fx0A
-void    keypadShutdown(Keypad *kp);
+void keypadShutdown(void);
+uint8_t keypadWaitKey(Keyboard *keyboard);
+int keypadIsDown(Keyboard *keyboard, uint8_t key);
+void keypadPoll(Keyboard *keyboard);
+void setupTerminal(void);
+
 #endif //KEYBOARD_H

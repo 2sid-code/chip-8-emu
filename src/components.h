@@ -8,11 +8,9 @@
 #include "stack.h"
 #include "keyboard.h" 
 
-#define HOLDMS 50
-
 typedef _Atomic(uint8_t) atomic_uint8_t;
-typedef struct {
 
+typedef struct {
     uint8_t memory[4096];
     uint8_t regfile[16];
     uint16_t regI;
@@ -21,7 +19,7 @@ typedef struct {
     uint16_t pc;
     Stack stack;
     display display;
-    void *keyboard;
+    Keyboard keyboard;
     Chip8Audio audio;
     ma_device audioDevice;
 } machine;

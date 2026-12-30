@@ -13,6 +13,9 @@
 void onCTRLC(int sig) {
     (void)sig;
     running = 0;
+    keypadShutdown();
+    showCursor();
+
 }
 
 int main(int argc, char *argv[]) {

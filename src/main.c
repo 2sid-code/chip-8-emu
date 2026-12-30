@@ -8,7 +8,7 @@
 #include "keyboard.h"
 #include <signal.h>
 
-#define VERSION "Beta v0.4.0"
+#define VERSION "v1.1.0"
 
 void onCTRLC(int sig) {
     (void)sig;
@@ -39,7 +39,7 @@ int main(int argc, char *argv[]) {
             showCursor();
             return 1;
         }
-        
+
         setCursor();
         draw(&primary.display);
     } else {

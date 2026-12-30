@@ -16,7 +16,6 @@ uint16_t getIndex(uint8_t x, uint8_t y);
 void clear(display *d);
 int setPixel(display *d, uint8_t x, uint8_t y, uint8_t status);
 int xorSetPixel(display *d, uint8_t x, uint8_t y, uint8_t status);
-void setCursor(void);
 void showCursor(void);
 void calculateText(display *d, uint8_t *outb);
 void draw(display *d);

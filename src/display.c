@@ -10,13 +10,6 @@ void clear(display *d) {
     memset(d->buff, 0, sizeof(d->buff));
 }
 
-int setPixel(display *d, uint8_t x, uint8_t y, uint8_t status) {
-    if (x >= WIDTH || y >= HEIGHT) return -1;
-    uint16_t index = getIndex(x, y);
-    d->buff[index] = status;
-    return 0;
-}
-
 int xorSetPixel(display *d, uint8_t x, uint8_t y, uint8_t status) {
     if (x >= WIDTH || y >= HEIGHT) return 0; // out-of-bounds clips, no collision
 
